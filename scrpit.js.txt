@@ -1,0 +1,295 @@
+// API Configuration
+const API_CONFIG = {
+    coinGecko: 'https://api.coingecko.com/api/v3',
+    cryptoCompare: 'https://min-api.cryptocompare.com/data',
+    newsApi: 'https://api.cryptopanic.com/v1/posts'
+};
+
+// DOM Elements
+const modal = document.getElementById('login-modal');
+const loginBtn = document.querySelector('.login-btn');
+const closeBtn = document.querySelector('.close');
+const hamburger = document.querySelector('.hamburger');
+const navMenu = document.querySelector('.nav-menu');
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    initializeNavigation();
+    initializeLoginModal();
+    startRealTimeUpdates();
+    loadNews();
+});
+
+// Navigation Functions
+function initializeNavigation() {
+    // Mobile menu toggle
+    hamburger.addEventListener('click', function() {
+        navMenu.classList.toggle('active');
+    });
+
+    // Smooth scrolling for nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId.startsWith('#')) {
+                scrollToSection(targetId.substring(1));
+                navMenu.classList.remove('active');
+            }
+        });
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+            navbar.style.background = 'rgba(15, 15, 35, 0.98)';
+        } else {
+            navbar.style.background = 'rgba(15, 15, 35, 0.95)';
+        }
+    });
+}
+
+function scrollToSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+// Login Modal Functions
+function initializeLoginModal() {
+    loginBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        modal.style.display = 'block';
+    });
+
+    closeBtn.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+
+    // Form submission
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        // Add your login logic here
+        alert('Login functionality would be implemented here!');
+        modal.style.display = 'none';
+    });
+}
+
+// Real-time Data Updates
+function startRealTimeUpdates() {
+    updatePrices();
+    updateMiningStats();
+    
+    // Update every 30 seconds
+    setInterval(updatePrices, 30000);
+    setInterval(updateMiningStats, 30000);
+}
+
+async function updatePrices() {
+    try {
+        // Fetch Bitcoin price
+        const btcResponse = await fetch(`${API_CONFIG.coinGecko}/simple/price?ids=bitcoin,ethereum,litecoin&vs_currencies=usd&include_24hr_change=true`);
+        const data = await btcResponse.json();
+
+        // Update Bitcoin
+        const btcPrice = data.bitcoin.usd;
+        const btcChange = data.bitcoin.usd_24h_change;
+        updatePriceDisplay('btc', btcPrice, btcChange);
+
+        // Update Ethereum
+        const ethPrice = data.ethereum.usd;
+        const ethChange = data.ethereum.usd_24h_change;
+        updatePriceDisplay('eth', ethPrice, ethChange);
+
+        // Update Litecoin
+        const ltcPrice = data.litecoin.usd;
+        const ltcChange = data.litecoin.usd_24h_change;
+        updatePriceDisplay('ltc', ltcPrice, ltcChange);
+
+        // Update hero price
+        document.getElementById('hero-price').textContent = `$${btcPrice.toLocaleString()}`;
+
+    } catch (error) {
+        console.error('Error fetching prices:', error);
+    }
+}
+
+function updatePriceDisplay(coin, price, change) {
+    const priceElement = document.getElementById(`${coin}-price`);
+    const changeElement = document.getElementById(`${coin}-change`);
+    
+    priceElement.textContent = `$${price.toLocaleString()}`;
+    
+    const changePercent = change.toFixed(2);
+    changeElement.textContent = `${changePercent > 0 ? '+' : ''}${changePercent}%`;
+    changeElement.className = `change ${changePercent >= 0 ? 'positive' : 'negative'}`;
+    
+    // Add animation
+    priceElement.style.animation = 'pulse 0.5s ease';
+    setTimeout(() => {
+        priceElement.style.animation = '';
+    }, 500);
+}
+
+async function updateMiningStats() {
+    try {
+        // Simulated mining data (in real implementation, use actual APIs)
+        const miningData = {
+            hashrate: (Math.random() * 50 + 150).toFixed(1),
+            blockHeight: Math.floor(Math.random() * 10000 + 700000),
+            revenue: (Math.random() * 0.1 + 0.05).toFixed(4),
+            blockTime: (Math.random() * 2 + 8).toFixed(1)
+        };
+
+        document.getElementById('hashrate').textContent = miningData.hashrate;
+        document.getElementById('block-height').textContent = miningData.blockHeight.toLocaleString();
+        document.getElementById('mining-revenue').textContent = miningData.revenue;
+        document.getElementById('block-time').textContent = miningData.blockTime;
+
+    } catch (error) {
+        console.error('Error fetching mining stats:', error);
+    }
+}
+
+// News Loading
+async function loadNews() {
+    const newsContainer = document.getElementById('news-container');
+    
+    // Simulated news data (in real implementation, use actual news API)
+    const newsData = [
+        {
+            title: "Bitcoin Reaches New All-Time High",
+            description: "Bitcoin surges past previous records as institutional adoption continues to grow.",
+            source: "CryptoNews",
+            time: "2 hours ago",
+            url: "#"
+        },
+        {
+            title: "Major Mining Pool Announces Green Initiative",
+            description: "Leading Bitcoin mining pool commits to 100% renewable energy by 2025.",
+            source: "MiningWeekly",
+            time: "4 hours ago",
+            url: "#"
+        },
+        {
+            title: "Ethereum 2.0 Staking Rewards Increase",
+            description: "Validators see increased returns as network participation grows.",
+            source: "ETHDaily",
+            time: "6 hours ago",
+            url: "#"
+        },
+        {
+            title: "New Bitcoin ETF Approved by SEC",
+            description: "Third Bitcoin ETF receives regulatory approval, expected to launch next month.",
+            source: "FinanceToday",
+            time: "8 hours ago",
+            url: "#"
+        },
+        {
+            title: "Lightning Network Capacity Hits Record",
+            description: "Bitcoin's Layer 2 solution reaches new capacity milestone.",
+            source: "BTCNews",
+            time: "12 hours ago",
+            url: "#"
+        },
+        {
+            title: "Crypto Mining Difficulty Adjusts Upward",
+            description: "Network difficulty increases by 5% as more miners join the network.",
+            source: "BlockChainTimes",
+            time: "1 day ago",
+            url: "#"
+        }
+    ];
+
+    newsContainer.innerHTML = '';
+    
+    newsData.forEach((news, index) => {
+        const newsCard = createNewsCard(news, index);
+        newsContainer.appendChild(newsCard);
+    });
+}
+
+function createNewsCard(news, index) {
+    const card = document.createElement('div');
+    card.className = 'news-card';
+    card.style.animationDelay = `${index * 0.1}s`;
+    card.style.animation = 'fadeInUp 0.6s ease forwards';
+    
+    card.innerHTML = `
+        <div class="news-image"></div>
+        <div class="news-content">
+            <h3 class="news-title">${news.title}</h3>
+            <p class="news-description">${news.description}</p>
+            <div class="news-meta">
+                <span><i class="fas fa-newspaper"></i> ${news.source}</span>
+                <span><i class="fas fa-clock"></i> ${news.time}</span>
+            </div>
+        </div>
+    `;
+    
+    card.addEventListener('click', () => {
+        // In real implementation, open the actual news article
+        alert(`Opening article: ${news.title}`);
+    });
+    
+    return card;
+}
+
+// Utility Functions
+function formatNumber(num) {
+    return new Intl.NumberFormat().format(num);
+}
+
+function formatCurrency(num) {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+    }).format(num);
+}
+
+// Add some interactive effects
+document.addEventListener('mousemove', function(e) {
+    const cursor = document.querySelector('.cursor');
+    if (!cursor) {
+        const newCursor = document.createElement('div');
+        newCursor.className = 'cursor';
+        newCursor.style.cssText = `
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        `;
+        document.body.appendChild(newCursor);
+    }
+    
+    const cursor_element = document.querySelector('.cursor');
+    cursor_element.style.left = e.clientX - 10 + 'px';
+    cursor_element.style.top = e.clientY - 10 + 'px';
+});
+
+// Add hover effects to cards
+document.addEventListener('mouseover', function(e) {
+    if (e.target.closest('.price-card, .mining-card, .news-card')) {
+        const card = e.target.closest('.price-card, .mining-card, .news-card');
+        card.style.transform = 'translateY(-5px) scale(1.02)';
+    }
+});
+
+document.addEventListener('mouseout', function(e) {
+    if (e.target.closest('.price-card, .mining-card, .news-card')) {
+        const card = e.target.closest('.price-card, .mining-card, .news-card');
+        card.style.transform = '';
+    }
+});
